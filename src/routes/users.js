@@ -43,7 +43,7 @@ router.post('/createUser', async (req, res) => {
         }
 
         const userData = {
-            uid: userId,
+            uid: userName,
             first_name,
             last_name,
             villa_no,
