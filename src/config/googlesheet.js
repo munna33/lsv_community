@@ -1,25 +1,30 @@
 const { google } = require("googleapis");
-const fs = require("fs");
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
 
-const credentialPath = path.resolve(__dirname, "../../credentials/google-service-account.json");
+const normalizePrivateKey = (value) => {
+  if (!value) return "";
 
-const escapeForJson = (value) => {
-  return String(value)
-    .replace(/\\/g, "\\\\")
-    .replace(/"/g, '\\"')
-    .replace(/\r/g, "")
-    .replace(/\n/g, "\\n");
+  return value
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\n")
+    .trim();
 };
 
-const interpolateEnv = (value) => {
-  if (typeof value !== "string") return value;
-
-  return value.replace(/\$\{([A-Z0-9_]+)\}/g, (_, key) => escapeForJson(process.env[key] || ""));
+const serviceAccount = {
+  type: "service_account",
+  project_id: process.env.GOOGLE_PROJECT_ID,
+  private_key_id: process.env.GOOGLE_PRIVATE_KEY_ID,
+  private_key: normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY),
+  client_email: process.env.GOOGLE_CLIENT_EMAIL,
+  client_id: process.env.GOOGLE_CLIENT_ID,
+  auth_uri: "https://accounts.google.com/o/oauth2/auth",
+  token_uri: "https://oauth2.googleapis.com/token",
+  auth_provider_x509_cert_url: "https://www.googleapis.com/oauth2/v1/certs",
+  client_x509_cert_url: process.env.GOOGLE_CLIENT_X509_URL,
+  universe_domain: "googleapis.com",
 };
-
-const serviceAccount = JSON.parse(interpolateEnv(fs.readFileSync(credentialPath, "utf8")));
 
 const auth = new google.auth.GoogleAuth({
   credentials: serviceAccount,
